@@ -35,10 +35,11 @@ export interface ReceiptProps {
 
 /**
  * The pooja receipt, laid out to the temple's own invoice template: one
- * bordered page per god with the header repeated on each, then the grand total
- * and a remarks box closing the last page.
+ * bordered page per god with the header repeated on each, and the grand total
+ * closing the last page.
  *
- * The remarks box always prints. Left empty, it is there to be written in.
+ * Every page has its own remarks box, since pages are read one god at a time.
+ * It always prints; left empty, it is there to be written in.
  *
  * On screen the pages stack in a scroller anchored to the **top** of the
  * overlay. Centring them instead pushed the head of a tall receipt above the
@@ -110,20 +111,19 @@ export function Receipt({ open, receipt, closeLabel, onClose, onPrint }: Receipt
               </tbody>
             </table>
 
+            <div className="ks-print-row mt-[1.2em] min-h-[6.5em] border border-black px-[0.9em] py-[0.7em]">
+              <div className="font-bold">Remarks :</div>
+              {page.remarks.map((remark) => (
+                <div key={remark} className="mt-[0.4em] whitespace-pre-wrap break-words">
+                  {remark}
+                </div>
+              ))}
+            </div>
+
             {index === lastIndex && (
-              <div className="ks-print-row">
-                <div className="flex justify-end gap-[1.2em] pt-[1.4em] text-[1.4em] font-bold">
-                  <span>ആകെ തുക</span>
-                  <span>{formatAmount(receipt.grandTotal)}</span>
-                </div>
-                <div className="mt-[1.6em] min-h-[6.5em] border border-black px-[0.9em] py-[0.7em]">
-                  <div className="font-bold">Remarks :</div>
-                  {receipt.remarks.map((remark) => (
-                    <div key={remark} className="mt-[0.4em] whitespace-pre-wrap break-words">
-                      {remark}
-                    </div>
-                  ))}
-                </div>
+              <div className="ks-print-row flex justify-end gap-[1.2em] pt-[1em] text-[1.4em] font-bold">
+                <span>ആകെ തുക</span>
+                <span>{formatAmount(receipt.grandTotal)}</span>
               </div>
             )}
           </div>

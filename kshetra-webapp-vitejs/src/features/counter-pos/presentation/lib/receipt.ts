@@ -16,9 +16,11 @@ export interface ReceiptPage {
   readonly god: string
   readonly rows: readonly ReceiptRow[]
   readonly total: number
+  /** This page's remarks only; empty when none were typed and the box prints blank. */
+  readonly remarks: readonly string[]
 }
 
-/** The whole printed receipt: a header repeated on every page, and a closing block. */
+/** The whole printed receipt: a header repeated on every page, and a closing total. */
 export interface ReceiptDocument {
   /** The server's own number (`RCP-1001`), printed unchanged so it can be searched for. */
   readonly invoiceNo: string
@@ -27,8 +29,6 @@ export interface ReceiptDocument {
   readonly pages: readonly ReceiptPage[]
   /** Sum of the page totals, so the printed figures always add up. */
   readonly grandTotal: number
-  /** One entry per remark; empty when none were typed and the box prints blank. */
-  readonly remarks: readonly string[]
 }
 
 /** "02/07/2026/10:11:13 PM" from the receipt's server timestamp. */
@@ -43,8 +43,8 @@ function formatStamp(isoDateTime: string): string {
 }
 
 /**
- * Remarks are typed per pooja but print in one box at the end of the receipt,
- * so each is labelled with its pooja unless the receipt only has one.
+ * Remarks are typed per pooja but share one box under their god's table, so
+ * each is labelled with its pooja unless the page only has one.
  */
 function collectRemarks(items: readonly CounterReceiptItem[]): readonly string[] {
   const remarks = items
@@ -89,7 +89,12 @@ export function buildReceiptDocument(receipt: CounterReceipt): ReceiptDocument {
         }
       }
     }
-    return { god, rows, total: items.reduce((sum, item) => sum + item.amount, 0) }
+    return {
+      god,
+      rows,
+      total: items.reduce((sum, item) => sum + item.amount, 0),
+      remarks: collectRemarks(items),
+    }
   })
 
   return {
@@ -100,6 +105,5 @@ export function buildReceiptDocument(receipt: CounterReceipt): ReceiptDocument {
     counter: receipt.staffName || 'Counter',
     pages,
     grandTotal: pages.reduce((sum, page) => sum + page.total, 0),
-    remarks: collectRemarks(receipt.items),
   }
 }
