@@ -29,10 +29,16 @@ export function formatDateShort(iso: string): string {
   return parseISO(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
 }
 
-/** "22 Jul 2026" — full display date, used on config-modal date chips and receipts. */
+/** "22 Jul 2026" — full display date, used on config-modal date chips. */
 export function formatDateFull(iso: string): string {
   if (iso.split('-').length < 3) return iso
   return parseISO(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+/** "22/07/2026" — numeric date, as printed on the temple's receipt. */
+export function formatDateNumeric(iso: string): string {
+  const [y, m, d] = iso.split('-')
+  return y && m && d ? `${d}/${m}/${y}` : iso
 }
 
 /** "11:32 am" — current time, lower-cased to match the receipt style. */

@@ -17,7 +17,7 @@ import type { CounterReceipt, ReceiptPerson } from '@/features/counter-pos/domai
 import type { PaymentMethod } from '@/features/counter-pos/domain/entities/payment'
 import { priceForDate, type Pooja } from '@/features/counter-pos/domain/entities/pooja'
 import { todayISO } from '@/features/counter-pos/presentation/lib/date'
-import { buildReceiptPages } from '@/features/counter-pos/presentation/lib/receipt'
+import { buildReceiptDocument } from '@/features/counter-pos/presentation/lib/receipt'
 import { BookingPanel } from '@/features/counter-pos/presentation/components/BookingPanel'
 import type { BookingPanelLine } from '@/features/counter-pos/presentation/components/BookingPanel'
 import { CounterPaymentsModal } from '@/features/counter-pos/presentation/components/CounterPaymentsModal'
@@ -169,7 +169,7 @@ export function CounterPosScreen() {
   const cpSelected = cpSelId === null ? null : (cpRows.find((b) => b.orderId === cpSelId) ?? null)
   const cpMode: CounterPaymentsMode = cpReceipt ? 'receipt' : cpSelected ? 'detail' : 'list'
 
-  const receiptPages = useMemo(() => (receipt ? buildReceiptPages(receipt, TEMPLE_NAME) : []), [receipt])
+  const receiptDocument = useMemo(() => (receipt ? buildReceiptDocument(receipt) : null), [receipt])
 
   const catalogueError = poojasQuery.isError || godsQuery.isError || nakshatramsQuery.isError
   const isCatalogueLoading = poojasQuery.isPending || godsQuery.isPending || nakshatramsQuery.isPending
@@ -570,7 +570,7 @@ export function CounterPosScreen() {
         errorMessage={saleErrorMessage}
       />
 
-      <Receipt open={receiptOpen} pages={receiptPages} closeLabel="New booking" onClose={closeReceipt} onPrint={printReceipt} />
+      <Receipt open={receiptOpen} receipt={receiptDocument} closeLabel="New booking" onClose={closeReceipt} onPrint={printReceipt} />
 
       <CounterPaymentsModal
         open={cpOpen}

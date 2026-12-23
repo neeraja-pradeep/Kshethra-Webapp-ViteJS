@@ -1,7 +1,6 @@
 import type { CounterReceipt, CounterReceiptItem } from '@/features/counter-pos/domain/entities/counter-receipt'
 import { receiptDevotees } from '@/features/counter-pos/domain/entities/counter-receipt'
-import type { PaymentMethod } from '@/features/counter-pos/domain/entities/payment'
-import { formatDateFull } from './date'
+import { formatDateNumeric } from './date'
 
 export interface ReceiptRow {
   readonly sl: number
@@ -12,35 +11,46 @@ export interface ReceiptRow {
   readonly amount: number
 }
 
-/** One printed A5 page — poojas are grouped onto separate pages by god. */
+/** One printed page — poojas are grouped onto separate pages by god. */
 export interface ReceiptPage {
   readonly god: string
   readonly rows: readonly ReceiptRow[]
   readonly total: number
-  readonly remarks: string
-  readonly pageLabel: string
+}
+
+/** The whole printed receipt: a header repeated on every page, and a closing block. */
+export interface ReceiptDocument {
+  /** The server's own number (`RCP-1001`), printed unchanged so it can be searched for. */
   readonly invoiceNo: string
   readonly dateTime: string
   readonly counter: string
-  readonly method: PaymentMethod
-  readonly temple: string
+  readonly pages: readonly ReceiptPage[]
+  /** Sum of the page totals, so the printed figures always add up. */
+  readonly grandTotal: number
+  /** One entry per remark; empty when none were typed and the box prints blank. */
+  readonly remarks: readonly string[]
 }
 
-/** "22 Jul 2026 · 11:32 am" from the receipt's server timestamp. */
+/** "02/07/2026/10:11:13 PM" from the receipt's server timestamp. */
 function formatStamp(isoDateTime: string): string {
   const stamp = new Date(isoDateTime)
   if (Number.isNaN(stamp.getTime())) return isoDateTime
-  const date = stamp.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-  const time = stamp.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).toLowerCase()
-  return `${date} · ${time}`
+  const two = (n: number) => String(n).padStart(2, '0')
+  const date = `${two(stamp.getDate())}/${two(stamp.getMonth() + 1)}/${stamp.getFullYear()}`
+  const hours = stamp.getHours()
+  const time = `${two(hours % 12 || 12)}:${two(stamp.getMinutes())}:${two(stamp.getSeconds())}`
+  return `${date}/${time} ${hours < 12 ? 'AM' : 'PM'}`
 }
 
-function invoiceNumberFor(receipt: CounterReceipt): string {
-  const seq = receipt.receiptNo.replace(/\D/g, '') || String(receipt.id)
-  const stamp = new Date(receipt.createdAt)
-  if (Number.isNaN(stamp.getTime())) return seq
-  const month = stamp.toLocaleDateString('en-IN', { month: 'short' })
-  return `${stamp.getFullYear()}/${month}${String(stamp.getDate()).padStart(2, '0')}/${seq}`
+/**
+ * Remarks are typed per pooja but print in one box at the end of the receipt,
+ * so each is labelled with its pooja unless the receipt only has one.
+ */
+function collectRemarks(items: readonly CounterReceiptItem[]): readonly string[] {
+  const remarks = items
+    .filter((item) => item.remarks.trim())
+    .map((item) => (items.length > 1 ? `${item.name}: ${item.remarks.trim()}` : item.remarks.trim()))
+  return [...new Set(remarks)]
 }
 
 /**
@@ -51,7 +61,7 @@ function invoiceNumberFor(receipt: CounterReceipt): string {
  * multiplying the rows out: `amount` already excludes cancelled occurrences,
  * so on a partly-voided receipt the two would disagree and the server is right.
  */
-export function buildReceiptPages(receipt: CounterReceipt, templeName: string): readonly ReceiptPage[] {
+export function buildReceiptDocument(receipt: CounterReceipt): ReceiptDocument {
   const byGod = new Map<string, CounterReceiptItem[]>()
   for (const item of receipt.items) {
     const god = item.god || 'Temple'
@@ -61,17 +71,11 @@ export function buildReceiptPages(receipt: CounterReceipt, templeName: string): 
   }
 
   const fallbackPeople = receiptDevotees(receipt)
-  const invoiceNo = invoiceNumberFor(receipt)
-  const gods = [...byGod.keys()]
 
-  return gods.map((god, index) => {
-    const items = byGod.get(god) ?? []
+  const pages = [...byGod].map(([god, items]): ReceiptPage => {
     const rows: ReceiptRow[] = []
-    const remarks: string[] = []
-
     for (const item of items) {
       const people = item.people.length > 0 ? item.people : fallbackPeople.slice(0, item.peopleCount || 1)
-      if (item.remarks) remarks.push(item.remarks)
       for (const date of item.dates) {
         for (const person of people) {
           rows.push({
@@ -79,26 +83,23 @@ export function buildReceiptPages(receipt: CounterReceipt, templeName: string): 
             name: person.name,
             nakshatra: person.nakshatram || '—',
             pooja: item.name,
-            date: formatDateFull(date),
+            date: formatDateNumeric(date),
             amount: item.base,
           })
         }
       }
     }
-
-    return {
-      god,
-      rows,
-      total: items.reduce((sum, item) => sum + item.amount, 0),
-      remarks: remarks.join(' · '),
-      pageLabel: `${index + 1} of ${gods.length}`,
-      invoiceNo,
-      dateTime: formatStamp(receipt.createdAt),
-      // `staff_name` is the staff member's full name, falling back to their
-      // email — both can be blank, and a receipt must not print an empty till.
-      counter: receipt.staffName || 'Counter',
-      method: receipt.paymentMethod,
-      temple: templeName,
-    }
+    return { god, rows, total: items.reduce((sum, item) => sum + item.amount, 0) }
   })
+
+  return {
+    invoiceNo: receipt.receiptNo,
+    dateTime: formatStamp(receipt.createdAt),
+    // `staff_name` is the staff member's full name, falling back to their
+    // email — both can be blank, and a receipt must not print an empty till.
+    counter: receipt.staffName || 'Counter',
+    pages,
+    grandTotal: pages.reduce((sum, page) => sum + page.total, 0),
+    remarks: collectRemarks(receipt.items),
+  }
 }
