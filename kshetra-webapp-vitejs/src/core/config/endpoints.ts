@@ -72,21 +72,21 @@ export const POOJA_ADMIN_ENDPOINTS = {
   bulkStatusGods: '/booking/poojacategory/bulk-status/',
   bulkDeleteGods: '/booking/poojacategory/bulk-delete/',
 
-  poojas: '/booking/poojas/',
-  pooja: (id: number) => `/booking/poojas/${id}/`,
-  duplicatePooja: (id: number) => `/booking/poojas/${id}/duplicate/`,
-  bulkStatusPoojas: '/booking/poojas/bulk-status/',
-  bulkDeletePoojas: '/booking/poojas/bulk-delete/',
+  poojas: '/admin/poojas/',
+  pooja: (id: number) => `/admin/poojas/${id}/`,
+  duplicatePooja: (id: number) => `/admin/poojas/${id}/duplicate/`,
+  bulkStatusPoojas: '/admin/poojas/bulk-status/',
+  bulkDeletePoojas: '/admin/poojas/bulk-delete/',
 
-  /** `GET` lists this pooja's blocks, `POST` adds one. Both need `change_pooja`. */
-  poojaBlocks: (id: number) => `/booking/poojas/${id}/unavailable-dates/`,
+  /** `GET` lists this pooja's blocks, `POST` adds one. */
+  poojaBlocks: (id: number) => `/admin/poojas/${id}/unavailable-dates/`,
   poojaBlock: (id: number, blockId: number) =>
-    `/booking/poojas/${id}/unavailable-dates/${blockId}/`,
+    `/admin/poojas/${id}/unavailable-dates/${blockId}/`,
   /** The read-only view of the same calendar — `view_pooja`, not `change_pooja`. */
-  poojaAvailability: (id: number) => `/booking/poojas/${id}/availability/`,
+  poojaAvailability: (id: number) => `/admin/poojas/${id}/availability/`,
 
-  importPoojas: '/booking/poojas/import/',
-  importTemplate: '/booking/poojas/import/template/',
+  importPoojas: '/admin/poojas/import/',
+  importTemplate: '/admin/poojas/import/template/',
 
   specialPoojaDates: '/booking/special-pooja-dates/',
   specialPoojaDate: (id: number) => `/booking/special-pooja-dates/${id}/`,
