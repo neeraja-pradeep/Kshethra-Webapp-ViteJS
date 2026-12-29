@@ -4,7 +4,7 @@ import { mapHttpError } from '@/core/error/mapHttpError'
 import { err, ok, type Result } from '@/core/error/result'
 import type { Failure } from '@/core/error/failure'
 
-import type { FulfilmentStatus, StoreOrderDetail } from '@/features/store/domain/entities/store-order'
+import type { FulfilmentStatus, StoreOrderAddress, StoreOrderDetail } from '@/features/store/domain/entities/store-order'
 import type { StoreReceipt } from '@/features/store/domain/entities/store-receipt'
 import type {
   StockShortfall,
@@ -23,6 +23,7 @@ import {
   postFulfilment,
   postRefundStoreOrder,
   postWalkInSale,
+  putShippingAddress,
 } from '@/features/store/infrastructure/data-sources/remote/storeOrders.api'
 
 /** Where a rescued shortfall list is carried on the failure. */
@@ -83,6 +84,14 @@ export const storeOrderRepository: StoreOrderRepository = {
     } catch (error) {
       // A refused step answers with `next_statuses`, but the caller should read
       // those off the reloaded order rather than off an error.
+      return err(mapHttpError(error))
+    }
+  },
+
+  async updateShippingAddress(orderId: number, address: StoreOrderAddress): Promise<Result<StoreOrderDetail>> {
+    try {
+      return ok(toStoreOrderDetail(await putShippingAddress(orderId, address)))
+    } catch (error) {
       return err(mapHttpError(error))
     }
   },

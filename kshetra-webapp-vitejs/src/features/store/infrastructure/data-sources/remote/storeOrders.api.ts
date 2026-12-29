@@ -1,7 +1,7 @@
 import { http } from '@/core/api/http'
 import { ADMIN_ORDER_ENDPOINTS } from '@/core/config/endpoints'
 
-import type { FulfilmentStatus } from '@/features/store/domain/entities/store-order'
+import type { FulfilmentStatus, StoreOrderAddress } from '@/features/store/domain/entities/store-order'
 import type { WalkInSale } from '@/features/store/domain/repositories/storeOrder.repository'
 import {
   storeOrderDetailSchema,
@@ -27,6 +27,22 @@ export async function postFulfilment(
   status: FulfilmentStatus,
 ): Promise<StoreOrderDetailDto> {
   const response = await http.post(ADMIN_ORDER_ENDPOINTS.productOrderFulfilment(orderId), { status })
+  return storeOrderDetailSchema.parse(response.data)
+}
+
+export async function putShippingAddress(
+  orderId: number,
+  address: StoreOrderAddress,
+): Promise<StoreOrderDetailDto> {
+  const response = await http.put(ADMIN_ORDER_ENDPOINTS.productOrderShippingAddress(orderId), {
+    name: address.name,
+    phone_number: address.phoneNumber,
+    street: address.street,
+    city: address.city,
+    state: address.state,
+    country: address.country,
+    pincode: address.pincode,
+  })
   return storeOrderDetailSchema.parse(response.data)
 }
 

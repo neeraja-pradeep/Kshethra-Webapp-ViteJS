@@ -27,6 +27,7 @@ import {
 } from '@/features/store/domain/entities/store-order'
 
 import { ConfirmDialog } from './ConfirmDialog'
+import { ShippingAddressCard } from './ShippingAddressCard'
 import { StoreReceiptModal } from './StoreReceiptModal'
 import { ToastMessage } from './ToastMessage'
 
@@ -64,6 +65,7 @@ export function StoreOrderDetailPanel({ orderId, onClose }: StoreOrderDetailPane
   const [refundAmount, setRefundAmount] = useState('')
   const [confirm, setConfirm] = useState<ConfirmKind | null>(null)
   const [receiptOpen, setReceiptOpen] = useState(false)
+  const [editingAddress, setEditingAddress] = useState(false)
   const [toast, setToast] = useState({ show: false, message: '' })
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -78,7 +80,7 @@ export function StoreOrderDetailPanel({ orderId, onClose }: StoreOrderDetailPane
   }
 
   // Escape backs out — but only when nothing is layered over the page.
-  const layerOpen = confirm !== null || receiptOpen
+  const layerOpen = confirm !== null || receiptOpen || editingAddress
   useEffect(() => {
     if (layerOpen) return
     const handler = (e: KeyboardEvent) => {
@@ -267,21 +269,14 @@ export function StoreOrderDetailPanel({ orderId, onClose }: StoreOrderDetailPane
                   </div>
                 </div>
 
-                {detail.shippingAddress && (
-                  <div className="flex min-w-0 flex-1 basis-80 flex-col gap-1 rounded-2xl bg-card p-5 shadow-sm">
-                    <div className="text-2xs font-semibold uppercase tracking-overline text-ink-subtle">
-                      Shipping address
-                    </div>
-                    <div className="text-sm text-ink">{detail.shippingAddress.name}</div>
-                    <div className="text-sm text-ink-muted">
-                      {[detail.shippingAddress.line1, detail.shippingAddress.line2].filter(Boolean).join(', ')}
-                    </div>
-                    <div className="text-sm text-ink-muted">
-                      {[detail.shippingAddress.city, detail.shippingAddress.state, detail.shippingAddress.pincode]
-                        .filter(Boolean)
-                        .join(' ')}
-                    </div>
-                  </div>
+                {detail.channel === 'app' && (
+                  <ShippingAddressCard
+                    orderId={orderId}
+                    address={detail.shippingAddress}
+                    canEdit={canFulfil && detail.canEditShippingAddress}
+                    onEditingChange={setEditingAddress}
+                    onSaved={() => showToast('Shipping address updated')}
+                  />
                 )}
               </div>
 

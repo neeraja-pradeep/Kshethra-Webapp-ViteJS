@@ -9,7 +9,8 @@ import { cancelStoreOrder } from '@/features/store/application/usecases/cancelSt
 import { createWalkInSale } from '@/features/store/application/usecases/createWalkInSale'
 import { refundStoreOrder } from '@/features/store/application/usecases/refundStoreOrder'
 import { setFulfilmentStatus } from '@/features/store/application/usecases/setFulfilmentStatus'
-import type { FulfilmentStatus, StoreOrderDetail } from '@/features/store/domain/entities/store-order'
+import { updateShippingAddress } from '@/features/store/application/usecases/updateShippingAddress'
+import type { FulfilmentStatus, StoreOrderAddress, StoreOrderDetail } from '@/features/store/domain/entities/store-order'
 import type { WalkInSale } from '@/features/store/domain/repositories/storeOrder.repository'
 
 /**
@@ -36,6 +37,15 @@ export function useSetFulfilmentMutation() {
   return useMutation({
     mutationFn: async ({ orderId, status }: { orderId: number; status: FulfilmentStatus }) =>
       unwrap(await setFulfilmentStatus(orderId, status)),
+    onSuccess: onWritten,
+  })
+}
+
+export function useUpdateShippingAddressMutation() {
+  const onWritten = useStoreOrderWriteSuccess()
+  return useMutation({
+    mutationFn: async ({ orderId, address }: { orderId: number; address: StoreOrderAddress }) =>
+      unwrap(await updateShippingAddress(orderId, address)),
     onSuccess: onWritten,
   })
 }

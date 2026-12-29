@@ -1,6 +1,7 @@
 import type { Result } from '@/core/error/result'
 import type {
   FulfilmentStatus,
+  StoreOrderAddress,
   StoreOrderDetail,
   WalkInPaymentMethod,
 } from '@/features/store/domain/entities/store-order'
@@ -40,6 +41,12 @@ export interface StoreOrderRepository {
    * `cancelStoreOrder`.
    */
   setFulfilmentStatus(orderId: number, status: FulfilmentStatus): Promise<Result<StoreOrderDetail>>
+  /**
+   * Corrects where this order is delivered, and nothing else: the customer's
+   * saved address and their other orders keep theirs. Refused once the parcel
+   * has shipped, so offer it only while `canEditShippingAddress`.
+   */
+  updateShippingAddress(orderId: number, address: StoreOrderAddress): Promise<Result<StoreOrderDetail>>
   /**
    * Calls the order off and settles the money the one way that fits how it was
    * taken — before writing anything, so a refund the provider refuses leaves

@@ -130,6 +130,7 @@ export const ADMIN_ORDER_ENDPOINTS = {
   productOrder: (id: number) => `/admin/orders/product/${id}/`,
   productOrderReceipt: (id: number) => `/admin/orders/product/${id}/receipt/`,
   productOrderFulfilment: (id: number) => `/admin/orders/product/${id}/fulfilment/`,
+  productOrderShippingAddress: (id: number) => `/admin/orders/product/${id}/shipping-address/`,
   cancelProductOrder: (id: number) => `/admin/orders/product/${id}/cancel/`,
   refundProductOrder: (id: number) => `/admin/orders/product/${id}/refund/`,
   productWalkIn: '/admin/orders/product/walk-in/',

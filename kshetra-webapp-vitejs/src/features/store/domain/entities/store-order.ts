@@ -37,12 +37,12 @@ export type WalkInPaymentMethod = 'cash' | 'card' | 'upi' | 'netbanking'
 
 export interface StoreOrderAddress {
   readonly name: string
-  readonly line1: string
-  readonly line2: string
+  readonly street: string
   readonly city: string
   readonly state: string
+  readonly country: string
   readonly pincode: string
-  readonly phone: string
+  readonly phoneNumber: string
 }
 
 /** One line of the order. A variant is what is actually sold, not a product. */
@@ -125,6 +125,8 @@ export interface StoreOrderDetail {
   /** Null on a counter sale — nothing is delivered. */
   readonly shippingAddress: StoreOrderAddress | null
   readonly billingAddress: StoreOrderAddress | null
+  /** The server's answer: an app order whose parcel has not left yet. */
+  readonly canEditShippingAddress: boolean
   /** Units bought. */
   readonly itemCount: number
   /** How many different variants. */

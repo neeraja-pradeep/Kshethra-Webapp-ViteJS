@@ -41,12 +41,12 @@ export const storePaymentStatusSchema = z.enum([
 
 const addressSchema = z.object({
   name: text,
-  line1: text,
-  line2: text,
+  street: text,
   city: text,
   state: text,
+  country: text,
   pincode: text,
-  phone: text,
+  phone_number: text,
 })
 
 const itemSchema = z.object({
@@ -113,6 +113,7 @@ export const storeOrderDetailSchema = z.object({
   counter: orderCounterSchema.nullish(),
   shipping_address: addressSchema.nullish(),
   billing_address: addressSchema.nullish(),
+  can_edit_shipping_address: z.boolean().default(false),
   item_count: z.number().default(0),
   distinct_item_count: z.number().default(0),
   items: z.array(itemSchema).default([]),
@@ -143,12 +144,12 @@ function toAddress(dto: z.infer<typeof addressSchema> | null | undefined): Store
   if (!dto) return null
   return {
     name: dto.name ?? '',
-    line1: dto.line1 ?? '',
-    line2: dto.line2 ?? '',
+    street: dto.street ?? '',
     city: dto.city ?? '',
     state: dto.state ?? '',
+    country: dto.country ?? '',
     pincode: dto.pincode ?? '',
-    phone: dto.phone ?? '',
+    phoneNumber: dto.phone_number ?? '',
   }
 }
 
@@ -209,6 +210,7 @@ export function toStoreOrderDetail(dto: StoreOrderDetailDto): StoreOrderDetail {
     counter: dto.counter ? toOrderCounter(dto.counter) : null,
     shippingAddress: toAddress(dto.shipping_address),
     billingAddress: toAddress(dto.billing_address),
+    canEditShippingAddress: dto.can_edit_shipping_address,
     itemCount: dto.item_count,
     distinctItemCount: dto.distinct_item_count,
     items: dto.items.map(toItem),
