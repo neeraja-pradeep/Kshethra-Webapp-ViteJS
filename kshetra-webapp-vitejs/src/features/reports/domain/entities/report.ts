@@ -55,7 +55,7 @@ export interface ReportFilter {
   readonly truncated: boolean
 }
 
-export type ReportExportFormat = 'csv' | 'xlsx'
+export type ReportExportFormat = 'xlsx' | 'pdf'
 
 /** One report's metadata — everything its card and its screen need. */
 export interface ReportDefinition {

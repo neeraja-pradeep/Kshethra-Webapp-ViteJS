@@ -22,6 +22,8 @@ export interface SearchSelectProps {
   size?: SelectSize
   disabled?: boolean
   label?: ReactNode
+  /** Names the field for screen readers when no `label` is drawn. */
+  'aria-label'?: string
   containerStyle?: CSSProperties
 }
 
@@ -62,6 +64,7 @@ export function SearchSelect({
   size = 'md',
   disabled = false,
   label,
+  'aria-label': ariaLabel,
   containerStyle,
 }: SearchSelectProps) {
   const [open, setOpen] = useState(false)
@@ -201,6 +204,7 @@ export function SearchSelect({
             aria-expanded
             aria-controls={listId}
             aria-autocomplete="list"
+            aria-label={ariaLabel}
             value={search}
             placeholder={selectedLabel || placeholder}
             onChange={(e) => onSearchChange(e.target.value)}
@@ -215,6 +219,7 @@ export function SearchSelect({
         ) : (
           <button
             type="button"
+            aria-label={ariaLabel && `${ariaLabel}: ${selectedLabel || placeholder}`}
             disabled={disabled}
             onClick={openList}
             onKeyDown={onKeyDown}

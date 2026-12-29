@@ -23,6 +23,8 @@ const LUCIDE_TO_PHOSPHOR: Readonly<Record<string, string>> = {
   'clipboard-check': 'clipboard-text',
   'shield-check': 'shield-check',
   package: 'package',
+  wallet: 'wallet',
+  'scroll-text': 'scroll',
 }
 
 const FALLBACK_ICON = 'chart-bar'

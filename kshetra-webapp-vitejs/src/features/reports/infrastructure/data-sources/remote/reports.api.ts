@@ -1,3 +1,5 @@
+import axios from 'axios'
+
 import { http } from '@/core/api/http'
 import { REPORT_ENDPOINTS } from '@/core/config/endpoints'
 
@@ -61,8 +63,29 @@ export async function getReportOptions(
   return optionsResponseSchema.parse(response.data)
 }
 
-/** The server's own filename, e.g. `pooja_report_20260908_1315.csv`. */
+/** The server's own filename, e.g. `pooja_report_20260908_1315.pdf`. */
 const FILENAME_PATTERN = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i
+
+/** A few thousand rows take the server well past the app's usual limit to lay out. */
+const EXPORT_TIMEOUT_MS = 120_000
+
+/**
+ * A refused export still answers in JSON, but `responseType: 'blob'` wraps that
+ * in a Blob too. Unwrapped here so the server's reason ("over the 5,000 limit,
+ * use Excel") reaches the admin instead of a generic failure.
+ */
+async function unwrapBlobError(error: unknown): Promise<unknown> {
+  if (axios.isAxiosError(error) && error.response?.data instanceof Blob) {
+    const text = await error.response.data.text()
+    try {
+      error.response.data = JSON.parse(text)
+    } catch {
+      // Not JSON - a proxy's HTML error page. Nothing in it is worth showing.
+      error.response.data = null
+    }
+  }
+  return error
+}
 
 export interface ReportExportFile {
   readonly blob: Blob
@@ -78,10 +101,15 @@ export async function getReportExport(
   format: ReportExportFormat,
   query: ReportQuery,
 ): Promise<ReportExportFile> {
-  const response = await http.get(REPORT_ENDPOINTS.export(slug), {
-    params: { ...toParams(query), format },
-    responseType: 'blob',
-  })
+  const response = await http
+    .get(REPORT_ENDPOINTS.export(slug), {
+      params: { ...toParams(query), format },
+      responseType: 'blob',
+      timeout: EXPORT_TIMEOUT_MS,
+    })
+    .catch(async (error: unknown) => {
+      throw await unwrapBlobError(error)
+    })
   const disposition = String(response.headers['content-disposition'] ?? '')
   const matched = FILENAME_PATTERN.exec(disposition)?.[1]
   return {

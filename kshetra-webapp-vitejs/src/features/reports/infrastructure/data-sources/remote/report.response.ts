@@ -54,7 +54,7 @@ const filterSchema = z.object({
 })
 
 /** Unknown formats are dropped rather than offered as a button that 400s. */
-const exportFormatSchema = z.enum(['csv', 'xlsx'])
+const exportFormatSchema = z.enum(['xlsx', 'pdf'])
 
 const definitionSchema = z.object({
   slug: z.string(),

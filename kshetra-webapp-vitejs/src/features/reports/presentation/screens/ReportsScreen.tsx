@@ -19,7 +19,6 @@ import { ReportFilterBar } from '@/features/reports/presentation/components/Repo
 import { ReportPagination } from '@/features/reports/presentation/components/ReportPagination'
 import { ReportResultsTable } from '@/features/reports/presentation/components/ReportResultsTable'
 import { ReportToast } from '@/features/reports/presentation/components/ReportToast'
-import { useReportOptions } from '@/features/reports/presentation/lib/useReportOptions'
 import { nextSort } from '@/features/reports/presentation/lib/reportCells'
 
 const TOAST_MS = 2600
@@ -129,7 +128,6 @@ export function ReportsScreen() {
 
   const reportQuery = useReportQuery(slug, query)
   const exportMutation = useReportExportMutation()
-  const fetchedOptions = useReportOptions(definition?.filters ?? [])
 
   const result = reportQuery.data ?? null
   const columns = result?.report.columns ?? definition?.columns ?? []
@@ -238,7 +236,6 @@ export function ReportsScreen() {
             dateFrom={dateFrom}
             dateTo={dateTo}
             values={filterValues}
-            fetchedOptions={fetchedOptions}
             onPeriodChange={(value) => {
               setPeriod(value)
               setPage(1)
@@ -278,8 +275,7 @@ export function ReportsScreen() {
                 exportBusy={exportMutation.isPending}
                 formats={definition.exports}
                 canExport={canExport}
-                onExportCsv={() => handleExport('csv')}
-                onExportXls={() => handleExport('xlsx')}
+                onExport={handleExport}
               />
               <div className="overflow-hidden rounded-2xl bg-card shadow-sm">
                 <ReportResultsTable

@@ -3,9 +3,9 @@ import type { SelectOption } from '@/shared/ui'
 
 import type {
   ReportFilter,
-  ReportFilterOption,
   ReportPeriodPreset,
 } from '@/features/reports/domain/entities/report'
+import { ReportLookupFilter } from '@/features/reports/presentation/components/ReportLookupFilter'
 
 export interface ReportFilterBarProps {
   /** The report's own filters, as the catalogue defines them. */
@@ -20,8 +20,6 @@ export interface ReportFilterBarProps {
   dateTo: string
   /** The report's own filter values, keyed as the catalogue names them. */
   values: Readonly<Record<string, string>>
-  /** Options fetched for filters that name an `optionsSource`, keyed by source. */
-  fetchedOptions: Readonly<Record<string, readonly ReportFilterOption[]>>
   onPeriodChange: (period: string) => void
   onDateFromChange: (value: string) => void
   onDateToChange: (value: string) => void
@@ -51,7 +49,6 @@ export function ReportFilterBar({
   dateFrom,
   dateTo,
   values,
-  fetchedOptions,
   onPeriodChange,
   onDateFromChange,
   onDateToChange,
@@ -117,6 +114,18 @@ export function ReportFilterBar({
           )
         }
 
+        if (filter.optionsSource) {
+          return (
+            <div key={filter.key} className="w-[200px]" title={filter.helpText ?? undefined}>
+              <ReportLookupFilter
+                filter={filter}
+                value={value}
+                onChange={(next) => onFilterChange(filter.key, next)}
+              />
+            </div>
+          )
+        }
+
         /* A boolean filter is a three-way: unset, yes, no — unset must stay
            reachable, so it is a select rather than a checkbox. */
         const options: SelectOption[] =
@@ -126,9 +135,7 @@ export function ReportFilterBar({
                 { value: 'true', label: 'Yes' },
                 { value: 'false', label: 'No' },
               ]
-            : (filter.optionsSource ? (fetchedOptions[filter.optionsSource] ?? filter.options) : filter.options).map(
-                (o) => ({ value: o.value, label: o.label }),
-              )
+            : filter.options.map((o) => ({ value: o.value, label: o.label }))
 
         return (
           <div key={filter.key} className="w-[170px]">
