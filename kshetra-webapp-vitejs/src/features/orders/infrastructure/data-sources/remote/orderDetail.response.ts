@@ -27,11 +27,15 @@ const text = z.string().nullish()
 const personRefSchema = z.object({ id: z.number(), name: z.string() })
 const devoteeSchema = z.object({ name: text, nakshatram: text })
 
-/** One `users[]` entry — one booking (`PoojaOrderLine`). */
+/**
+ * One `users[]` entry — one booking (`PoojaOrderLine`).
+ *
+ * The server also sends `user_attribute`, the saved profile behind an app
+ * booking. It is left out: `devotee` already carries the star, on both channels.
+ */
 const orderBookingSchema = z.object({
   order_line_id: z.number(),
   user_list: personRefSchema.nullish(),
-  user_attribute: text,
   devotee: devoteeSchema,
   price: decimal,
   line_status: z.enum(['confirmed', 'cancelled', 'refunded']),
@@ -46,6 +50,9 @@ const orderBookingSchema = z.object({
   cancel_reason: text,
 })
 
+/** Set instead of `selected_date` when the pooja runs on dates of its own. */
+const specialDateSchema = z.object({ id: z.number(), date: z.string() })
+
 const orderDateSchema = z.object({
   order_id: z.number(),
   order_status: z.string(),
@@ -54,7 +61,7 @@ const orderDateSchema = z.object({
   order_total: decimal,
   additional_charges: decimal.nullish(),
   selected_date: z.string().nullish(),
-  special_pooja_date: z.string().nullish(),
+  special_pooja_date: specialDateSchema.nullish(),
   users: z.array(orderBookingSchema).default([]),
 })
 
@@ -142,7 +149,6 @@ function toBooking(dto: z.infer<typeof orderBookingSchema>): OrderBooking {
   return {
     orderLineId: dto.order_line_id,
     userList: dto.user_list ?? null,
-    userAttribute: dto.user_attribute ?? null,
     devotee: { name: dto.devotee.name ?? '', nakshatram: dto.devotee.nakshatram ?? '' },
     price: dto.price,
     lineStatus: dto.line_status,
@@ -167,7 +173,7 @@ function toDate(dto: z.infer<typeof orderDateSchema>): OrderDate {
     orderTotal: dto.order_total,
     additionalCharges: dto.additional_charges ?? 0,
     selectedDate: dto.selected_date ?? null,
-    specialPoojaDate: dto.special_pooja_date ?? null,
+    specialPoojaDate: dto.special_pooja_date?.date ?? null,
     users: dto.users.map(toBooking),
   }
 }

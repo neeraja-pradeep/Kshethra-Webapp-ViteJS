@@ -70,7 +70,6 @@ export interface OrderBooking {
   /** `PoojaOrderLine` id — what complete, assign and cancel-bookings all take. */
   readonly orderLineId: number
   readonly userList: OrderPersonRef | null
-  readonly userAttribute: string | null
   readonly devotee: OrderDevotee
   /** This booking's share of the order. */
   readonly price: number
@@ -104,6 +103,7 @@ export interface OrderDate {
   readonly orderTotal: number
   readonly additionalCharges: number
   readonly selectedDate: string | null
+  /** The day itself, `YYYY-MM-DD`. Set instead of `selectedDate` on a special pooja. */
   readonly specialPoojaDate: string | null
   readonly users: readonly OrderBooking[]
 }
